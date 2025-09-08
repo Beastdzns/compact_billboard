@@ -1,0 +1,24 @@
+import CompactStandardLibrary;
+
+export enum State {
+    VACANT,
+    OCCUPIED
+}
+
+export ledger state: State;
+export ledger message: Maybe<Opaque<"string">>;
+export ledger sequence: Counter;
+export ledger owner: Bytes<32>;
+
+constructor() {
+    state = State.VACANT;
+    message = none<Opaque<"string">>();
+    sequence.increment(1);
+}
+
+export circuit post(newMessage: Opaque<"string">): [] {
+    asset(state == State.VACANT, "Attempted to post to an occupied board");
+    owner = disclose(publicKey(localSecretKey(), sequence as Field as Bytes<32> ));
+    message = disclose(some<Opaque<"string">>(newMessage));
+    state = State.OCCUPIED;
+}
